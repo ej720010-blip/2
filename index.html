@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>프랙탈 차원 조작기</title>
+    <!-- p5.js 라이브러리 로드 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        body { margin: 0; padding: 20px; background-color: #1a1a24; color: #fff; font-family: sans-serif; }
+        #controls { margin-bottom: 20px; padding: 15px; background: #252532; border-radius: 8px; }
+        .control-group { margin-bottom: 10px; display: inline-block; margin-right: 20px; }
+        label { display: block; font-size: 14px; margin-bottom: 5px; color: #a0a0c0; }
+        canvas { border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+    <h2>[시어핀스키 삼각형] 차원 조작기</h2>
+    
+    <!-- 컨트롤 패널 UI -->
+    <div id="controls">
+        <div class="control-group">
+            <label id="generation-label">성장 세대(n): 4</label>
+            <input type="range" id="genSlider" min="1" max="7" value="4" step="1">
+        </div>
+        <div class="control-group">
+            <label id="fill-label">색상 채우기: ON</label>
+            <input type="checkbox" id="fillCheck" checked>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script>
+        let genSlider, fillCheck;
+
+        function setup() {
+            // 캔버스 생성 및 배치
+            let canvas = createCanvas(600, 500);
+            canvas.parent('canvas-container');
+            
+            // HTML UI 요소 연결
+            genSlider = select('#genSlider');
+            fillCheck = select('#fillCheck');
+            
+            noLoop(); // 슬라이더 조작 시에만 다시 그리도록 설정
+        }
+
+        function draw() {
+            background('#1e1e2a');
+            
+            // UI 값 읽어오기
+            let maxGen = int(genSlider.value());
+            let doFill = fillCheck.checked();
+            
+            // 라벨 텍스트 업데이트
+            select('#generation-label').html('성장 세대(n): ' + maxGen);
+            select('#fill-label').html('색상 채우기: ' + (doFill ? 'ON' : 'OFF'));
+
+            // 초기 삼각형의 세 꼭지점 정의
+            let p1 = createVector(width / 2, 50);
+            let p2 = createVector(50, height - 50);
+            let p3 = createVector(width - 50, height - 50);
+
+            // 프랙탈 재귀 함수 호출
+            stroke('#4ef2d2');
+            strokeWeight(1);
+            if (doFill) fill(78, 242, 210, 30);
+            else noFill();
+
+            sierpinski(p1, p2, p3, maxGen);
+        }
+
+        // 재귀적으로 시어핀스키 삼각형을 그리는 함수
+        function sierpinski(p1, p2, p3, level) {
+            if (level === 1) {
+                triangle(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+            } else {
+                // 각 변의 중점 계산
+                let p12 = p5.Vector.lerp(p1, p2, 0.5);
+                let p23 = p5.Vector.lerp(p2, p3, 0.5);
+                let p31 = p5.Vector.lerp(p3, p1, 0.5);
+
+                // 3개의 작은 삼각형으로 분할 선언 (재귀)
+                sierpinski(p1, p12, p31, level - 1);
+                sierpinski(p12, p2, p23, level - 1);
+                sierpinski(p31, p23, p3, level - 1);
+            }
+        }
+
+        // 이벤트 리스너: 슬라이더나 체크박스 값이 바뀌면 draw() 실행
+        document.getElementById('genSlider').addEventListener('input', redraw);
+        document.getElementById('fillCheck').addEventListener('change', redraw);
+    </script>
+</body>
+</html>
